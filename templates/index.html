@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Document Platform</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #0f172a;
+            color: white;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            margin: auto;
+            text-align: center;
+            padding-top: 20px;
+        }
+
+        h1 {
+            color: #38bdf8;
+            font-size: 28px;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            width: 100%;
+            max-width: 200px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        input {
+            padding: 10px;
+            margin: 5px;
+            border-radius: 8px;
+            border: none;
+            width: 90%;
+            max-width: 300px;
+        }
+
+        #output {
+            margin-top: 15px;
+            padding: 15px;
+            background: #020617;
+            border-radius: 10px;
+            min-height: 80px;
+            word-wrap: break-word;
+        }
+
+        /* MOBILE */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 22px;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            input {
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🚀 AI Document Platform</h1>
+
+    <!-- Upload -->
+    <div class="card">
+        <h3>📂 Upload Document</h3>
+        <input type="file" id="fileInput">
+        <br>
+        <button onclick="uploadFile()">Upload</button>
+    </div>
+
+    <!-- Actions -->
+    <div class="card">
+        <h3>⚡ Actions</h3>
+        <button onclick="summarize()">Summarize</button>
+        <button onclick="translate()">Translate</button>
+        <button onclick="chat()">Chat</button>
+    </div>
+
+    <!-- Inputs -->
+    <div class="card">
+        <h3>💬 Inputs</h3>
+        <input type="text" id="question" placeholder="Ask question from document">
+        <br>
+        <input type="text" id="language" placeholder="Language (hi, en, fr)">
+    </div>
+
+    <!-- Output -->
+    <div class="card">
+        <h3>📊 Output</h3>
+        <div id="output">Results will appear here...</div>
+    </div>
+
+</div>
+
+<script>
+async function uploadFile() {
+    let fileInput = document.getElementById("fileInput");
+
+    if (!fileInput.files[0]) {
+        alert("Please select a file first");
+        return;
+    }
+
+    let formData = new FormData();
+    formData.append("file", fileInput.files[0]);
+
+    let res = await fetch("/upload", {
+        method: "POST",
+        body: formData
+    });
+
+    let data = await res.json();
+    document.getElementById("output").innerText = data.message;
+}
+
+async function summarize() {
+    let res = await fetch("/summarize", { method: "POST" });
+    let data = await res.json();
+
+    document.getElementById("output").innerText =
+        data.summary || data.error;
+}
+
+async function translate() {
+    let lang = document.getElementById("language").value;
+
+    if (!lang) {
+        alert("Enter language (hi, en, fr)");
+        return;
+    }
+
+    let res = await fetch("/translate", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({language: lang})
+    });
+
+    let data = await res.json();
+
+    document.getElementById("output").innerText =
+        data.translated || data.error;
+}
+
+async function chat() {
+    let q = document.getElementById("question").value;
+
+    if (!q) {
+        alert("Enter a question");
+        return;
+    }
+
+    let res = await fetch("/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({question: q})
+    });
+
+    let data = await res.json();
+
+    document.getElementById("output").innerText =
+        data.answer || data.error;
+}
+</script>
+
+</body>
+</html>
